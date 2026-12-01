@@ -124,6 +124,17 @@ export class GroupByCell extends Component {
         }
 
         const fieldType = record.fields?.[name]?.type;
+        // Always numeric: "21/10/2026", the year always printed, rather than
+        // Odoo's condensed "Oct 21" for a date in the current year. These
+        // tables are for typing in and checking identity documents, where a
+        // date without its year is not a date. Not read off the column's
+        // `options`: Odoo 19 keeps a field's options on its fieldInfo, not in
+        // activeFields, and this component renders <Field> without one — so
+        // the `numeric` the views set never arrived here.
+        if (fieldType === "date" || fieldType === "datetime") {
+            base.numeric = true;
+            return base;
+        }
         if (fieldType !== "many2one") {
             return base;
         }
